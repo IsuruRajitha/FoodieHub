@@ -1,0 +1,148 @@
+.menu-page {
+  min-height: 100vh;
+}
+
+.menu-hero {
+  padding: 70px 0 35px;
+}
+
+.menu-hero .container {
+  width: min(1280px, calc(100% - 36px));
+}
+
+.menu-hero h1 {
+  max-width: none;
+  margin: 12px 0 35px;
+  font-size: clamp(3.2rem, 7vw, 6.2rem);
+  line-height: 1.05;
+  letter-spacing: -2px;
+  white-space: nowrap;
+}
+
+.menu-hero p {
+  max-width: 650px;
+  color: var(--muted);
+  font-size: 1.1rem;
+}
+
+.menu-content {
+  padding: 20px 0 80px;
+}
+
+.category-buttons {
+  display: flex;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.category-button {
+  padding: 12px 20px;
+  background: white;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.category-button:hover {
+  color: var(--ink);
+  border-color: var(--ink);
+  transform: translateY(-1px);
+}
+
+.category-button.active {
+  background: var(--ink);
+  color: white;
+  border-color: var(--ink);
+}
+
+.search-box {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0 34px;
+  padding: 0 16px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+}
+
+.search-icon {
+  color: var(--muted);
+  font-size: 1.5rem;
+}
+
+.search-box input {
+  width: 100%;
+  padding: 16px 0;
+  background: transparent;
+  color: var(--ink);
+  border: none;
+  outline: none;
+  font-size: 1rem;
+}
+
+.search-box input::placeholder {
+  color: #929b98;
+}
+
+.menu-grid {
+  margin-top: 0;
+}
+
+.empty-menu {
+  padding: 70px 20px;
+  border: 1px dashed var(--line);
+  border-radius: 20px;
+  text-align: center;
+}
+
+.empty-menu h2 {
+  margin-bottom: 8px;
+  font-size: 2rem;
+}
+
+.empty-menu p {
+  color: var(--muted);
+}
+.menu-food-highlight {
+  border-radius: 20px;
+  animation:
+    menuFoodHighlight 2.5s ease;
+}
+
+@keyframes menuFoodHighlight {
+  0% {
+    transform: scale(1);
+    box-shadow:
+      0 0 0 0
+      rgba(255, 107, 53, 0);
+  }
+
+  20% {
+    transform: scale(1.025);
+    box-shadow:
+      0 0 0 5px
+      rgba(255, 107, 53, 0.25);
+  }
+
+  75% {
+    transform: scale(1.025);
+    box-shadow:
+      0 0 0 5px
+      rgba(255, 107, 53, 0.25);
+  }
+
+  100% {
+    transform: scale(1);
+    box-shadow:
+      0 0 0 0
+      rgba(255, 107, 53, 0);
+  }
+}
