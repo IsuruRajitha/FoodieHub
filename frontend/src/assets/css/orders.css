@@ -232,3 +232,61 @@
     width: 100%;
   }
 }
+.order-history-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.restore-orders-button {
+  padding: 11px 17px;
+  border: 1px solid #18332f;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #18332f;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.restore-orders-button:hover {
+  background: #18332f;
+  color: #ffffff;
+}
+
+.restore-orders-button:disabled,
+.clear-orders-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.empty-order-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 600px) {
+  .order-history-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .order-history-actions button {
+    width: 100%;
+  }
+
+  .empty-order-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .empty-order-actions a,
+  .empty-order-actions button {
+    width: 100%;
+  }
+}

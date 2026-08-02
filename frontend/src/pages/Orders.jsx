@@ -1,14 +1,21 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 
-import { useOrders } from '../context/OrderContext';
-import { useAuth } from '../context/AuthContext';
+import {
+  useOrders,
+} from '../context/OrderContext';
+
+import {
+  useAuth,
+} from '../context/AuthContext';
 
 function Orders() {
   const {
     orders,
     loadOrders,
     clearOrders,
+    restoreOrders,
+    hasHiddenOrders,
     isLoadingOrders,
     ordersError,
   } = useOrders();
@@ -22,22 +29,34 @@ function Orders() {
   }, [user?.id]);
 
   function formatDate(dateString) {
-    return new Date(dateString).toLocaleString('en-LK', {
+    return new Date(
+      dateString
+    ).toLocaleString('en-LK', {
       dateStyle: 'medium',
       timeStyle: 'short',
     });
   }
 
-  function getPaymentName(paymentMethod) {
-    if (paymentMethod === 'cash_on_delivery') {
+  function getPaymentName(
+    paymentMethod
+  ) {
+    if (
+      paymentMethod ===
+      'cash_on_delivery'
+    ) {
       return 'Cash on delivery';
     }
 
-    if (paymentMethod === 'card') {
+    if (
+      paymentMethod === 'card'
+    ) {
       return 'Card payment';
     }
 
-    return paymentMethod || 'Not available';
+    return (
+      paymentMethod ||
+      'Not available'
+    );
   }
 
   function getStatusName(status) {
@@ -47,9 +66,19 @@ function Orders() {
 
     return status
       .replaceAll('_', ' ')
-      .replace(/\b\w/g, (letter) =>
-        letter.toUpperCase()
+      .replace(
+        /\b\w/g,
+        (letter) =>
+          letter.toUpperCase()
       );
+  }
+
+  function handleClearHistory() {
+    clearOrders(user?.id);
+  }
+
+  async function handleRestoreHistory() {
+    await restoreOrders(user?.id);
   }
 
   return (
@@ -65,20 +94,42 @@ function Orders() {
               <h1>My orders.</h1>
 
               <p>
-                View your previous and current food
-                orders.
+                View your previous and
+                current food orders.
               </p>
             </div>
 
-            {orders.length > 0 && (
-              <button
-                type="button"
-                className="clear-orders-button"
-                onClick={clearOrders}
-              >
-                Clear history
-              </button>
-            )}
+            <div className="order-history-actions">
+              {orders.length > 0 && (
+                <button
+                  type="button"
+                  className="clear-orders-button"
+                  onClick={
+                    handleClearHistory
+                  }
+                  disabled={
+                    isLoadingOrders
+                  }
+                >
+                  Clear history
+                </button>
+              )}
+
+              {hasHiddenOrders && (
+                <button
+                  type="button"
+                  className="restore-orders-button"
+                  onClick={
+                    handleRestoreHistory
+                  }
+                  disabled={
+                    isLoadingOrders
+                  }
+                >
+                  Restore history
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </section>
@@ -91,11 +142,13 @@ function Orders() {
                 ⏳
               </div>
 
-              <h2>Loading orders...</h2>
+              <h2>
+                Loading orders...
+              </h2>
 
               <p>
-                Please wait while we load your order
-                history.
+                Please wait while we
+                load your order history.
               </p>
             </div>
           ) : ordersError ? (
@@ -104,14 +157,18 @@ function Orders() {
                 ⚠️
               </div>
 
-              <h2>Could not load orders</h2>
+              <h2>
+                Could not load orders
+              </h2>
 
               <p>{ordersError}</p>
 
               <button
                 type="button"
                 className="btn btn-primary"
-                onClick={() => loadOrders(user?.id)}
+                onClick={() =>
+                  loadOrders(user?.id)
+                }
               >
                 Try again
               </button>
@@ -122,19 +179,38 @@ function Orders() {
                 🧾
               </div>
 
-              <h2>No orders yet</h2>
+              <h2>
+                {hasHiddenOrders
+                  ? 'Order history cleared'
+                  : 'No orders yet'}
+              </h2>
 
               <p>
-                Your previous and current orders will
-                appear here.
+                {hasHiddenOrders
+                  ? 'Your orders are hidden from this page. You can restore them at any time.'
+                  : 'Your previous and current orders will appear here.'}
               </p>
 
-              <Link
-                to="/menu"
-                className="btn btn-primary"
-              >
-                Browse the menu
-              </Link>
+              <div className="empty-order-actions">
+                {hasHiddenOrders && (
+                  <button
+                    type="button"
+                    className="btn btn-light"
+                    onClick={
+                      handleRestoreHistory
+                    }
+                  >
+                    Restore history
+                  </button>
+                )}
+
+                <Link
+                  to="/menu"
+                  className="btn btn-primary"
+                >
+                  Browse the menu
+                </Link>
+              </div>
             </div>
           ) : (
             <div className="orders-list">
@@ -146,67 +222,94 @@ function Orders() {
                   <div className="order-card-header">
                     <div>
                       <span className="order-number">
-                        Order {order.orderNumber}
+                        Order{' '}
+                        {
+                          order.orderNumber
+                        }
                       </span>
 
                       <p>
-                        {formatDate(order.createdAt)}
+                        {formatDate(
+                          order.createdAt
+                        )}
                       </p>
                     </div>
 
                     <span className="order-status">
-                      {getStatusName(order.status)}
+                      {getStatusName(
+                        order.status
+                      )}
                     </span>
                   </div>
 
                   <div className="order-items">
-                    {order.items?.map((item) => (
-                      <div
-                        className="order-item"
-                        key={item.id}
-                      >
-                        {item.image ? (
-                          <img
-                            src={item.image}
-                            alt={item.name}
-                          />
-                        ) : (
-                          <div className="order-image-placeholder">
-                            🍽️
+                    {order.items?.map(
+                      (item) => (
+                        <div
+                          className="order-item"
+                          key={item.id}
+                        >
+                          {item.image ? (
+                            <img
+                              src={
+                                item.image
+                              }
+                              alt={
+                                item.name
+                              }
+                            />
+                          ) : (
+                            <div className="order-image-placeholder">
+                              🍽️
+                            </div>
+                          )}
+
+                          <div className="order-item-info">
+                            <h3>
+                              {item.name}
+                            </h3>
+
+                            <span>
+                              Quantity:{' '}
+                              {
+                                item.quantity
+                              }
+                            </span>
                           </div>
-                        )}
 
-                        <div className="order-item-info">
-                          <h3>{item.name}</h3>
-
-                          <span>
-                            Quantity: {item.quantity}
-                          </span>
+                          <strong>
+                            LKR{' '}
+                            {(
+                              Number(
+                                item.price
+                              ) *
+                              Number(
+                                item.quantity
+                              )
+                            ).toLocaleString()}
+                          </strong>
                         </div>
-
-                        <strong>
-                          LKR{' '}
-                          {(
-                            Number(item.price) *
-                            Number(item.quantity)
-                          ).toLocaleString()}
-                        </strong>
-                      </div>
-                    ))}
+                      )
+                    )}
                   </div>
 
                   <div className="order-information">
                     <div>
-                      <span>Delivery address</span>
+                      <span>
+                        Delivery address
+                      </span>
 
                       <strong>
-                        {order.customer?.address ||
+                        {order.customer
+                          ?.address ||
                           'Not available'}
                       </strong>
                     </div>
 
                     <div>
-                      <span>Payment</span>
+                      <span>
+                        Payment
+                      </span>
 
                       <strong>
                         {getPaymentName(
@@ -216,7 +319,9 @@ function Orders() {
                     </div>
 
                     <div>
-                      <span>Payment status</span>
+                      <span>
+                        Payment status
+                      </span>
 
                       <strong>
                         {getStatusName(

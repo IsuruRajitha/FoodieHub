@@ -157,4 +157,50 @@ public function userHasOrders($userId)
 
     return (int)$result["total"] > 0;
 }
+
+public function getUserProfile($userId)
+{
+    $sql = "
+        SELECT
+            id,
+            name,
+            email,
+            phone,
+            role,
+            is_active,
+            created_at,
+            updated_at
+        FROM users
+        WHERE id = ?
+        LIMIT 1
+    ";
+
+    $stmt = $this->conn->prepare($sql);
+    $stmt->execute([$userId]);
+
+    return $stmt->fetch(PDO::FETCH_ASSOC);
+}
+
+public function updateUserProfile(
+    $userId,
+    $name,
+    $phone
+) {
+    $sql = "
+        UPDATE users
+        SET
+            name = ?,
+            phone = ?,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = ?
+    ";
+
+    $stmt = $this->conn->prepare($sql);
+
+    return $stmt->execute([
+        $name,
+        $phone,
+        $userId
+    ]);
+}
 }
