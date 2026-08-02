@@ -4,13 +4,28 @@ import {
 } from 'react';
 
 import {
+  useNavigate,
+} from 'react-router-dom';
+
+import {
+  FaBoxOpen,
+  FaCheckCircle,
+  FaClock,
   FaEnvelope,
+  FaKey,
+  FaLock,
+  FaMoneyBillWave,
+  FaSignOutAlt,
   FaPhone,
   FaSave,
+  FaShoppingBag,
+  FaTimesCircle,
   FaUser,
 } from 'react-icons/fa';
 
 import {
+  changePassword,
+  getProfileStats,
   getUserProfile,
   updateUserProfile,
 } from '../services/profileService';
@@ -20,13 +35,26 @@ import {
 } from '../context/AuthContext';
 
 function Profile() {
+  const navigate = useNavigate();
+
   const {
     user,
+    logout,
     updateCurrentUser,
   } = useAuth();
 
   const [profile, setProfile] =
     useState(null);
+
+  const [stats, setStats] =
+    useState({
+      total_orders: 0,
+      pending_orders: 0,
+      preparing_orders: 0,
+      delivered_orders: 0,
+      cancelled_orders: 0,
+      total_spent: 0,
+    });
 
   const [formData, setFormData] =
     useState({
@@ -34,16 +62,45 @@ function Profile() {
       phone: '',
     });
 
+  const [
+    passwordData,
+    setPasswordData,
+  ] = useState({
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: '',
+  });
+
   const [isLoading, setIsLoading] =
     useState(true);
 
   const [isSaving, setIsSaving] =
     useState(false);
 
-  const [error, setError] =
+  const [
+    isChangingPassword,
+    setIsChangingPassword,
+  ] = useState(false);
+
+  const [profileError, setProfileError] =
     useState('');
 
-  const [successMessage, setSuccessMessage] =
+  const [
+    profileSuccess,
+    setProfileSuccess,
+  ] = useState('');
+
+  const [
+    passwordError,
+    setPasswordError,
+  ] = useState('');
+
+  const [
+    passwordSuccess,
+    setPasswordSuccess,
+  ] = useState('');
+
+  const [statsError, setStatsError] =
     useState('');
 
   useEffect(() => {
@@ -55,12 +112,44 @@ function Profile() {
   async function loadProfile() {
     try {
       setIsLoading(true);
-      setError('');
+      setProfileError('');
+      setStatsError('');
 
-      const profileData =
-        await getUserProfile(user.id);
+      const [
+        profileData,
+        profileStats,
+      ] = await Promise.all([
+        getUserProfile(user.id),
+        getProfileStats(user.id),
+      ]);
 
       setProfile(profileData);
+
+      setStats({
+        total_orders: Number(
+          profileStats.total_orders || 0
+        ),
+
+        pending_orders: Number(
+          profileStats.pending_orders || 0
+        ),
+
+        preparing_orders: Number(
+          profileStats.preparing_orders || 0
+        ),
+
+        delivered_orders: Number(
+          profileStats.delivered_orders || 0
+        ),
+
+        cancelled_orders: Number(
+          profileStats.cancelled_orders || 0
+        ),
+
+        total_spent: Number(
+          profileStats.total_spent || 0
+        ),
+      });
 
       setFormData({
         name: profileData.name || '',
@@ -69,7 +158,7 @@ function Profile() {
     } catch (loadError) {
       console.error(loadError);
 
-      setError(
+      setProfileError(
         loadError.message ||
           'Could not load your profile.'
       );
@@ -87,8 +176,23 @@ function Profile() {
       [name]: value,
     }));
 
-    setError('');
-    setSuccessMessage('');
+    setProfileError('');
+    setProfileSuccess('');
+  }
+
+  function handlePasswordChange(event) {
+    const { name, value } =
+      event.target;
+
+    setPasswordData(
+      (currentData) => ({
+        ...currentData,
+        [name]: value,
+      })
+    );
+
+    setPasswordError('');
+    setPasswordSuccess('');
   }
 
   async function handleSubmit(event) {
@@ -101,7 +205,7 @@ function Profile() {
       formData.phone.trim();
 
     if (cleanedName.length < 2) {
-      setError(
+      setProfileError(
         'Name must contain at least 2 characters.'
       );
 
@@ -112,7 +216,7 @@ function Profile() {
       cleanedPhone &&
       cleanedPhone.length < 9
     ) {
-      setError(
+      setProfileError(
         'Please enter a valid phone number.'
       );
 
@@ -121,8 +225,8 @@ function Profile() {
 
     try {
       setIsSaving(true);
-      setError('');
-      setSuccessMessage('');
+      setProfileError('');
+      setProfileSuccess('');
 
       const result =
         await updateUserProfile(
@@ -140,14 +244,14 @@ function Profile() {
 
       updateCurrentUser(result.user);
 
-      setSuccessMessage(
+      setProfileSuccess(
         result.message ||
           'Profile updated successfully.'
       );
     } catch (saveError) {
       console.error(saveError);
 
-      setError(
+      setProfileError(
         saveError.message ||
           'Could not update your profile.'
       );
@@ -156,8 +260,107 @@ function Profile() {
     }
   }
 
+  async function handlePasswordSubmit(
+    event
+  ) {
+    event.preventDefault();
+
+    const currentPassword =
+      passwordData.currentPassword;
+
+    const newPassword =
+      passwordData.newPassword;
+
+    const confirmPassword =
+      passwordData.confirmPassword;
+
+    if (
+      !currentPassword ||
+      !newPassword ||
+      !confirmPassword
+    ) {
+      setPasswordError(
+        'Please complete all password fields.'
+      );
+
+      return;
+    }
+
+    if (newPassword.length < 6) {
+      setPasswordError(
+        'New password must contain at least 6 characters.'
+      );
+
+      return;
+    }
+
+    if (
+      newPassword !== confirmPassword
+    ) {
+      setPasswordError(
+        'New password and confirmation do not match.'
+      );
+
+      return;
+    }
+
+    if (
+      currentPassword === newPassword
+    ) {
+      setPasswordError(
+        'New password must be different from the current password.'
+      );
+
+      return;
+    }
+
+    try {
+      setIsChangingPassword(true);
+      setPasswordError('');
+      setPasswordSuccess('');
+
+      const result =
+        await changePassword(
+          user.id,
+          currentPassword,
+          newPassword,
+          confirmPassword
+        );
+
+      setPasswordData({
+        currentPassword: '',
+        newPassword: '',
+        confirmPassword: '',
+      });
+
+      setPasswordSuccess(
+        result.message ||
+          'Password changed successfully.'
+      );
+    } catch (changeError) {
+      console.error(changeError);
+
+      setPasswordError(
+        changeError.message ||
+          'Could not change your password.'
+      );
+    } finally {
+      setIsChangingPassword(false);
+    }
+  }
+
+  function handleLogout() {
+    logout();
+    navigate('/');
+  }
+
   function getInitial(name) {
-    return name?.trim()?.charAt(0)?.toUpperCase() || 'U';
+    return (
+      name
+        ?.trim()
+        ?.charAt(0)
+        ?.toUpperCase() || 'U'
+    );
   }
 
   function formatDate(dateValue) {
@@ -187,6 +390,15 @@ function Profile() {
     );
   }
 
+  function formatMoney(value) {
+    return Number(
+      value || 0
+    ).toLocaleString('en-LK', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+  }
+
   if (isLoading) {
     return (
       <main className="profile-page">
@@ -195,8 +407,8 @@ function Profile() {
             <h2>Loading profile...</h2>
 
             <p>
-              Please wait while we load your
-              account details.
+              Please wait while we load
+              your account details.
             </p>
           </div>
         </div>
@@ -204,7 +416,7 @@ function Profile() {
     );
   }
 
-  if (error && !profile) {
+  if (profileError && !profile) {
     return (
       <main className="profile-page">
         <div className="container">
@@ -213,7 +425,7 @@ function Profile() {
               Could not load profile
             </h2>
 
-            <p>{error}</p>
+            <p>{profileError}</p>
 
             <button
               type="button"
@@ -239,7 +451,9 @@ function Profile() {
           <h1>My Profile</h1>
 
           <p>
-            View and update your personal information.
+            View and update your personal
+            information, security, and
+            order activity.
           </p>
         </div>
       </section>
@@ -257,17 +471,22 @@ function Profile() {
 
             <div className="profile-badges">
               <span className="profile-role-badge">
-                {profile?.role || 'customer'}
+                {profile?.role ||
+                  'customer'}
               </span>
 
               <span
                 className={`profile-status-badge ${
-                  Number(profile?.is_active) === 1
+                  Number(
+                    profile?.is_active
+                  ) === 1
                     ? 'active'
                     : 'inactive'
                 }`}
               >
-                {Number(profile?.is_active) === 1
+                {Number(
+                  profile?.is_active
+                ) === 1
                   ? 'Active'
                   : 'Inactive'}
               </span>
@@ -291,12 +510,118 @@ function Profile() {
                   #{profile?.id}
                 </strong>
               </div>
+
+              <div>
+                <span>Total Orders</span>
+
+                <strong>
+                  {stats.total_orders}
+                </strong>
+              </div>
             </div>
           </aside>
 
-          <div className="profile-form-card">
-            <div className="profile-form-heading">
-              <div>
+          <div className="profile-main-content">
+            <div className="profile-form-card">
+              <div className="profile-form-heading">
+                <span className="eyebrow">
+                  My activity
+                </span>
+
+                <h2>Order Statistics</h2>
+
+                <p>
+                  A summary of your FoodieHub
+                  order activity.
+                </p>
+              </div>
+
+              {statsError && (
+                <div className="profile-error-message">
+                  {statsError}
+                </div>
+              )}
+
+              <div className="profile-stats-grid">
+                <div className="profile-stat-card">
+                  <div className="profile-stat-icon">
+                    <FaShoppingBag />
+                  </div>
+
+                  <h3>
+                    {stats.total_orders}
+                  </h3>
+
+                  <span>Total Orders</span>
+                </div>
+
+                <div className="profile-stat-card">
+                  <div className="profile-stat-icon pending">
+                    <FaClock />
+                  </div>
+
+                  <h3>
+                    {stats.pending_orders}
+                  </h3>
+
+                  <span>Pending</span>
+                </div>
+
+                <div className="profile-stat-card">
+                  <div className="profile-stat-icon preparing">
+                    <FaBoxOpen />
+                  </div>
+
+                  <h3>
+                    {stats.preparing_orders}
+                  </h3>
+
+                  <span>Preparing</span>
+                </div>
+
+                <div className="profile-stat-card">
+                  <div className="profile-stat-icon delivered">
+                    <FaCheckCircle />
+                  </div>
+
+                  <h3>
+                    {stats.delivered_orders}
+                  </h3>
+
+                  <span>Delivered</span>
+                </div>
+
+                <div className="profile-stat-card">
+                  <div className="profile-stat-icon cancelled">
+                    <FaTimesCircle />
+                  </div>
+
+                  <h3>
+                    {stats.cancelled_orders}
+                  </h3>
+
+                  <span>Cancelled</span>
+                </div>
+
+                <div className="profile-stat-card profile-stat-money">
+                  <div className="profile-stat-icon spent">
+                    <FaMoneyBillWave />
+                  </div>
+
+                  <h3>
+                    LKR{' '}
+                    {formatMoney(
+                      stats.total_spent
+                    )}
+                  </h3>
+
+                  <span>Total Spent</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="profile-form-card">
+              <div className="profile-form-heading">
                 <span className="eyebrow">
                   Personal information
                 </span>
@@ -305,97 +630,256 @@ function Profile() {
                   Update your details
                 </h2>
               </div>
+
+              {profileError && (
+                <div className="profile-error-message">
+                  {profileError}
+                </div>
+              )}
+
+              {profileSuccess && (
+                <div className="profile-success-message">
+                  {profileSuccess}
+                </div>
+              )}
+
+              <form
+                className="profile-form"
+                onSubmit={handleSubmit}
+              >
+                <div className="profile-form-group">
+                  <label htmlFor="profile-name">
+                    Full Name
+                  </label>
+
+                  <div className="profile-input-wrapper">
+                    <FaUser />
+
+                    <input
+                      type="text"
+                      id="profile-name"
+                      name="name"
+                      value={formData.name}
+                      onChange={handleChange}
+                      disabled={isSaving}
+                      placeholder="Enter your full name"
+                    />
+                  </div>
+                </div>
+
+                <div className="profile-form-group">
+                  <label htmlFor="profile-email">
+                    Email Address
+                  </label>
+
+                  <div className="profile-input-wrapper readonly">
+                    <FaEnvelope />
+
+                    <input
+                      type="email"
+                      id="profile-email"
+                      value={
+                        profile?.email || ''
+                      }
+                      readOnly
+                    />
+                  </div>
+
+                  <small>
+                    Email cannot be changed
+                    from this page.
+                  </small>
+                </div>
+
+                <div className="profile-form-group">
+                  <label htmlFor="profile-phone">
+                    Phone Number
+                  </label>
+
+                  <div className="profile-input-wrapper">
+                    <FaPhone />
+
+                    <input
+                      type="text"
+                      id="profile-phone"
+                      name="phone"
+                      value={formData.phone}
+                      onChange={handleChange}
+                      disabled={isSaving}
+                      placeholder="Enter your phone number"
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  className="profile-save-button"
+                  disabled={isSaving}
+                >
+                  <FaSave />
+
+                  {isSaving
+                    ? 'Saving...'
+                    : 'Save Changes'}
+                </button>
+              </form>
             </div>
 
-            {error && (
-              <div className="profile-error-message">
-                {error}
+            <div className="profile-form-card profile-password-card">
+              <div className="profile-form-heading">
+                <span className="eyebrow">
+                  Account security
+                </span>
+
+                <h2>Change Password</h2>
+
+                <p>
+                  Use a strong password
+                  that you do not use
+                  anywhere else.
+                </p>
               </div>
-            )}
 
-            {successMessage && (
-              <div className="profile-success-message">
-                {successMessage}
-              </div>
-            )}
-
-            <form
-              className="profile-form"
-              onSubmit={handleSubmit}
-            >
-              <div className="profile-form-group">
-                <label htmlFor="profile-name">
-                  Full Name
-                </label>
-
-                <div className="profile-input-wrapper">
-                  <FaUser />
-
-                  <input
-                    type="text"
-                    id="profile-name"
-                    name="name"
-                    value={formData.name}
-                    onChange={handleChange}
-                    disabled={isSaving}
-                    placeholder="Enter your full name"
-                  />
+              {passwordError && (
+                <div className="profile-error-message">
+                  {passwordError}
                 </div>
-              </div>
+              )}
 
-              <div className="profile-form-group">
-                <label htmlFor="profile-email">
-                  Email Address
-                </label>
+              {passwordSuccess && (
+                <div className="profile-success-message">
+                  {passwordSuccess}
+                </div>
+              )}
 
-                <div className="profile-input-wrapper readonly">
-                  <FaEnvelope />
+              <form
+                className="profile-form"
+                onSubmit={
+                  handlePasswordSubmit
+                }
+              >
+                <div className="profile-form-group">
+                  <label htmlFor="current-password">
+                    Current Password
+                  </label>
 
-                  <input
-                    type="email"
-                    id="profile-email"
-                    value={profile?.email || ''}
-                    readOnly
-                  />
+                  <div className="profile-input-wrapper">
+                    <FaLock />
+
+                    <input
+                      type="password"
+                      id="current-password"
+                      name="currentPassword"
+                      value={
+                        passwordData.currentPassword
+                      }
+                      onChange={
+                        handlePasswordChange
+                      }
+                      disabled={
+                        isChangingPassword
+                      }
+                      autoComplete="current-password"
+                      placeholder="Enter current password"
+                    />
+                  </div>
                 </div>
 
-                <small>
-                  Email cannot be changed from this page.
-                </small>
-              </div>
+                <div className="profile-form-group">
+                  <label htmlFor="new-password">
+                    New Password
+                  </label>
 
-              <div className="profile-form-group">
-                <label htmlFor="profile-phone">
-                  Phone Number
-                </label>
+                  <div className="profile-input-wrapper">
+                    <FaKey />
 
-                <div className="profile-input-wrapper">
-                  <FaPhone />
-
-                  <input
-                    type="text"
-                    id="profile-phone"
-                    name="phone"
-                    value={formData.phone}
-                    onChange={handleChange}
-                    disabled={isSaving}
-                    placeholder="Enter your phone number"
-                  />
+                    <input
+                      type="password"
+                      id="new-password"
+                      name="newPassword"
+                      value={
+                        passwordData.newPassword
+                      }
+                      onChange={
+                        handlePasswordChange
+                      }
+                      disabled={
+                        isChangingPassword
+                      }
+                      autoComplete="new-password"
+                      placeholder="Enter new password"
+                    />
+                  </div>
                 </div>
+
+                <div className="profile-form-group">
+                  <label htmlFor="confirm-password">
+                    Confirm New Password
+                  </label>
+
+                  <div className="profile-input-wrapper">
+                    <FaKey />
+
+                    <input
+                      type="password"
+                      id="confirm-password"
+                      name="confirmPassword"
+                      value={
+                        passwordData.confirmPassword
+                      }
+                      onChange={
+                        handlePasswordChange
+                      }
+                      disabled={
+                        isChangingPassword
+                      }
+                      autoComplete="new-password"
+                      placeholder="Confirm new password"
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  className="profile-save-button"
+                  disabled={
+                    isChangingPassword
+                  }
+                >
+                  <FaLock />
+
+                  {isChangingPassword
+                    ? 'Changing...'
+                    : 'Change Password'}
+                </button>
+              </form>
+            </div>
+
+            <div className="profile-form-card profile-logout-card">
+              <div className="profile-form-heading">
+                <span className="eyebrow">
+                  Account
+                </span>
+
+                <h2>Sign Out</h2>
+
+                <p>
+                  Sign out of your FoodieHub
+                  account safely. You will need
+                  to sign in again to access
+                  your profile and orders.
+                </p>
               </div>
 
               <button
-                type="submit"
-                className="profile-save-button"
-                disabled={isSaving}
+                type="button"
+                className="profile-logout-button"
+                onClick={handleLogout}
               >
-                <FaSave />
-
-                {isSaving
-                  ? 'Saving...'
-                  : 'Save Changes'}
+                <FaSignOutAlt />
+                Logout
               </button>
-            </form>
+            </div>
           </div>
         </div>
       </section>

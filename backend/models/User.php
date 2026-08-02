@@ -203,4 +203,36 @@ public function updateUserProfile(
     ]);
 }
 
+public function verifyPassword($userId)
+{
+    $sql = "
+        SELECT password_hash
+        FROM users
+        WHERE id = ?
+        LIMIT 1
+    ";
+
+    $stmt = $this->conn->prepare($sql);
+    $stmt->execute([$userId]);
+
+    return $stmt->fetch(PDO::FETCH_ASSOC);
+}
+
+public function updatePassword($userId, $passwordHash)
+{
+    $sql = "
+        UPDATE users
+        SET
+            password_hash = ?,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = ?
+    ";
+
+    $stmt = $this->conn->prepare($sql);
+
+    return $stmt->execute([
+        $passwordHash,
+        $userId
+    ]);
+}
 }

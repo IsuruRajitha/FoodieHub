@@ -74,3 +74,64 @@ export async function updateUserProfile(
 
   return result;
 }
+
+export async function changePassword(
+  userId,
+  currentPassword,
+  newPassword,
+  confirmPassword
+) {
+  const response = await fetch(
+    `${PROFILE_API}/changePassword.php`,
+    {
+      method: 'PUT',
+      headers: {
+        'Content-Type':
+          'application/json',
+      },
+      body: JSON.stringify({
+        user_id: Number(userId),
+        current_password:
+          currentPassword,
+        new_password:
+          newPassword,
+        confirm_password:
+          confirmPassword,
+      }),
+    }
+  );
+
+  const result =
+    await readJsonResponse(response);
+
+  if (!response.ok || !result.success) {
+    throw new Error(
+      result.message ||
+        'Could not change password.'
+    );
+  }
+
+  return result;
+}
+
+export async function getProfileStats(
+  userId
+) {
+  const response = await fetch(
+    `${PROFILE_API}/getProfileStats.php?user_id=${Number(
+      userId
+    )}`
+  );
+
+  const result =
+    await readJsonResponse(response);
+
+  if (!response.ok || !result.success) {
+    throw new Error(
+      result.message ||
+        'Could not load profile statistics.'
+    );
+  }
+
+  return result.stats;
+}
