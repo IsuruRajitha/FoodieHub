@@ -22,6 +22,7 @@ import AdminFoods from './pages/admin/Foods';
 import AdminOrders from './pages/admin/Orders';
 import AdminUsers from './pages/admin/Users';
 import Messages from './pages/admin/Messages';
+import Profile from './pages/Profile';
 
 function App() {
   return (
@@ -67,6 +68,10 @@ function App() {
             path="orders"
             element={<Orders />}
           />
+           <Route
+    path="profile"
+    element={<Profile />}
+  />
         </Route>
 
         <Route

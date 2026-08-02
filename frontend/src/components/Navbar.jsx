@@ -116,9 +116,16 @@ function Navbar() {
             <>
               {isLoggedIn ? (
                 <>
-                  <span className="navbar-user">
+                  <NavLink
+                    to="/profile"
+                    className={({ isActive }) =>
+                      isActive
+                        ? 'navbar-user active'
+                        : 'navbar-user'
+                    }
+                  >
                     Hi, {user.name.split(' ')[0]}
-                  </span>
+                  </NavLink>
 
                   <button
                     type="button"

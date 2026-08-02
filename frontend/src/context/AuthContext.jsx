@@ -15,15 +15,31 @@ const AuthContext = createContext();
 const CURRENT_USER_STORAGE_KEY =
   'foodieHubCurrentUser';
 
-export function AuthProvider({ children }) {
+export function AuthProvider({
+  children,
+}) {
   const [user, setUser] = useState(() => {
-    const savedUser = localStorage.getItem(
-      CURRENT_USER_STORAGE_KEY
-    );
+    try {
+      const savedUser =
+        localStorage.getItem(
+          CURRENT_USER_STORAGE_KEY
+        );
 
-    return savedUser
-      ? JSON.parse(savedUser)
-      : null;
+      return savedUser
+        ? JSON.parse(savedUser)
+        : null;
+    } catch (error) {
+      console.error(
+        'Could not read saved user:',
+        error
+      );
+
+      localStorage.removeItem(
+        CURRENT_USER_STORAGE_KEY
+      );
+
+      return null;
+    }
   });
 
   useEffect(() => {
@@ -45,21 +61,24 @@ export function AuthProvider({ children }) {
     password,
     phone
   ) {
-    const cleanedName = name.trim();
+    const cleanedName =
+      name.trim();
 
     const cleanedEmail = email
       .trim()
       .toLowerCase();
 
-    const cleanedPhone = phone.trim();
+    const cleanedPhone =
+      phone.trim();
 
     try {
-      const result = await registerUser(
-        cleanedName,
-        cleanedEmail,
-        cleanedPhone,
-        password
-      );
+      const result =
+        await registerUser(
+          cleanedName,
+          cleanedEmail,
+          cleanedPhone,
+          password
+        );
 
       if (!result.success) {
         return {
@@ -86,50 +105,72 @@ export function AuthProvider({ children }) {
     }
   }
 
-  async function login(email, password) {
-  const cleanedEmail = email
-    .trim()
-    .toLowerCase();
+  async function login(
+    email,
+    password
+  ) {
+    const cleanedEmail = email
+      .trim()
+      .toLowerCase();
 
+    try {
+      const result =
+        await loginUser(
+          cleanedEmail,
+          password
+        );
 
-  try {
-    const result = await loginUser(
-      cleanedEmail,
-      password
-    );
+      if (!result.success) {
+        return {
+          success: false,
+          message: result.message,
+        };
+      }
 
-    if (!result.success) {
+      setUser(result.user);
+
       return {
-        success: false,
+        success: true,
+        user: result.user,
         message: result.message,
       };
+    } catch (error) {
+      console.error(
+        'Login error:',
+        error
+      );
+
+      return {
+        success: false,
+        message:
+          'Could not connect to the server.',
+      };
+    }
+  }
+
+  function updateCurrentUser(
+    updatedUser
+  ) {
+    if (!updatedUser) {
+      return;
     }
 
-    
-    
-    setUser(result.user);
-
-    return {
-      success: true,
-      user: result.user,
-      message: result.message,
-    };
-  } catch (error) {
-    console.error('Login error:', error);
-
-    return {
-      success: false,
-      message:
-        'Could not connect to the server.',
-    };
+    setUser((currentUser) => ({
+      ...currentUser,
+      ...updatedUser,
+      id: Number(
+        updatedUser.id ??
+          currentUser?.id
+      ),
+    }));
   }
-}
 
   function logout() {
     setUser(null);
   }
 
-  const isLoggedIn = Boolean(user);
+  const isLoggedIn =
+    Boolean(user);
 
   const contextValue = {
     user,
@@ -137,17 +178,21 @@ export function AuthProvider({ children }) {
     register,
     login,
     logout,
+    updateCurrentUser,
   };
 
   return (
-    <AuthContext.Provider value={contextValue}>
+    <AuthContext.Provider
+      value={contextValue}
+    >
       {children}
     </AuthContext.Provider>
   );
 }
 
 export function useAuth() {
-  const context = useContext(AuthContext);
+  const context =
+    useContext(AuthContext);
 
   if (!context) {
     throw new Error(

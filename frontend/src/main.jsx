@@ -21,6 +21,7 @@ import './assets/css/auth.css';
 import './assets/css/about.css';
 import './assets/css/contact.css';
 import './assets/css/admin.css';
+import './assets/css/profile.css';
 
 ReactDOM.createRoot(
   document.getElementById('root')

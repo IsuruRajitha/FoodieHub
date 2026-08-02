@@ -352,3 +352,14 @@
     display: none;
   }
 }
+.navbar-user {
+  color: #18332f;
+  font-weight: 700;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.navbar-user:hover,
+.navbar-user.active {
+  color: #ff6b35;
+}
