@@ -157,7 +157,6 @@ public function userHasOrders($userId)
 
     return (int)$result["total"] > 0;
 }
-
 public function getUserProfile($userId)
 {
     $sql = "
@@ -203,4 +202,5 @@ public function updateUserProfile(
         $userId
     ]);
 }
+
 }
