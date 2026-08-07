@@ -1,0 +1,15 @@
+# React dependencies and build
+frontend/node_modules/
+frontend/dist/
+
+# Environment files
+.env
+frontend/.env
+backend/.env
+
+# Editor files
+.vscode/
+
+# Windows/macOS files
+Thumbs.db
+.DS_Store
