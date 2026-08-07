@@ -1,9 +1,16 @@
 <?php
 
-header("Access-Control-Allow-Origin: http://localhost:5173");
+header("Content-Type: application/json");
+
+$origin = $_SERVER["HTTP_ORIGIN"] ?? "";
+
+// Allow localhost React/Vite ports such as 5173, 5174, 5175, etc.
+if (preg_match('/^http:\/\/localhost:\d+$/', $origin)) {
+    header("Access-Control-Allow-Origin: " . $origin);
+}
+
 header("Access-Control-Allow-Methods: POST, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type");
-header("Content-Type: application/json");
 
 if ($_SERVER["REQUEST_METHOD"] === "OPTIONS") {
     http_response_code(200);
@@ -99,6 +106,7 @@ try {
         "success" => true,
         "message" => "Your message was sent successfully."
     ]);
+
 } catch (Throwable $error) {
     http_response_code(500);
 
